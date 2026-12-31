@@ -1,6 +1,6 @@
 {% extends "panel/base.html" %}{% load money %}
 {% block page %}<h1>GST report</h1>
-{% if not registered %}<p class="notice">No GST number is set, so your invoices show no tax. Once you’re registered, set STORE_GSTIN in .env and restart.</p>{% endif %}
+{% if not registered %}<p class="notice">No GST number is set, so your invoices show no tax. Once you’re registered, add it in <a href="{% url 'panel-store' %}">Store details</a>.</p>{% endif %}
 <nav class="tabs" aria-label="Period">{% for value, label in periods %}<a href="?period={{ value }}" {% if value == period %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 <form class="row dates"><label class="field">From<input type="date" name="from" value="{{ first|date:'Y-m-d' }}" required></label><label class="field">To<input type="date" name="to" value="{{ last|date:'Y-m-d' }}" required></label><button class="button quiet">Show</button>
 <button class="button" formaction="{% url 'panel-gst-download' %}">Download for your accountant</button></form>

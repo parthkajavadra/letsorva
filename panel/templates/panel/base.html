@@ -22,6 +22,7 @@
       <a href="{% url 'panel-complaints' %}" {% if "complaint" in at %}aria-current="page"{% endif %}>Complaints</a>
       <a href="{% url 'panel-reports' %}" {% if "report" in at %}aria-current="page"{% endif %}>Sales report</a>
       <a href="{% url 'panel-gst' %}" {% if "gst" in at %}aria-current="page"{% endif %}>GST report</a>
+      <a href="{% url 'panel-store' %}" {% if at == "panel-store" %}aria-current="page"{% endif %}>Store details</a>
     </nav>
     <nav class="other" aria-label="Other"><a href="/">View shop</a><a href="/account/">Account</a></nav>
   </aside>

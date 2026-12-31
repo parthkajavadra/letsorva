@@ -1,0 +1,5 @@
+{% extends "panel/base.html" %}
+{% block page %}<h1>Store details</h1>
+<p class="muted">Printed on your labels and invoices. Customers also see them on the contact page, so use a business address and phone.</p>
+<form method="post" class="form">{% csrf_token %}{% for field in form %}{% include "support/field.html" %}{% endfor %}
+<button class="button">Save details</button></form>{% endblock %}

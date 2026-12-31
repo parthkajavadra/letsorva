@@ -9,5 +9,5 @@
   <div class="head"><img src="{% static 'web/brand/logo.webp' %}" width="720" height="154" alt="Letsorva"><span class="prepaid">PREPAID</span></div>
   <div class="to{% if order.address|length > 100 or order.full_name|length > 40 %} long{% endif %}"><p class="small">Deliver to</p><strong>{{ order.full_name }}</strong><p>{{ order.address }}<br>{{ order.city }}, {{ order.state }}</p><p class="pin">{{ order.pincode }}</p><p>Phone: {{ order.phone }}</p></div>
   <div><p>Order <strong>{{ order.number }}</strong></p><p class="small">{{ order.created_at|date:"j M Y" }}{% if order.courier %}. {{ order.courier }} {{ order.tracking_number }}{% endif %}. Paid online, do not collect cash.</p></div>
-  <div class="small"><p>From / return to</p><p><strong>{{ store.legal_name|default:"Letsorva" }}</strong></p><p>{{ store.address }}</p>{% if store.phone %}<p>Phone: {{ store.phone }}</p>{% endif %}</div>
+  <div class="small"><p>From / return to</p><p><strong>{{ store.legal_name|default:"Letsorva" }}</strong></p><p>{{ store.address|linebreaksbr }}</p>{% if store.phone %}<p>Phone: {{ store.phone }}</p>{% endif %}</div>
 </section>{% endfor %}{% endblock %}

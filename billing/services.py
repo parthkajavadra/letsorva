@@ -15,6 +15,7 @@ from django.utils import timezone
 from letsorva.exceptions import Conflict
 from orders.models import Order
 from orders.states import STATES, state_code
+from web.models import current_store
 
 from .gst import financial_year, share_delivery, split_tax, valid_gstin
 from .models import Counter, Document, Line
@@ -35,11 +36,11 @@ def orders_without_invoice():
 def _seller():
     if settings.MULTIPLE_SELLERS:
         raise Conflict("With several sellers, each seller makes their own invoices.")
-    store = settings.STORE
+    store = current_store()
     if not (store["legal_name"] and store["address"]):
-        raise Conflict("An invoice needs your business name and address. Set STORE_LEGAL_NAME and STORE_ADDRESS in .env, then restart.")
+        raise Conflict("An invoice needs your business name and address. Add them in Store details.")
     if store["gstin"] and not valid_gstin(store["gstin"]):
-        raise Conflict("STORE_GSTIN in .env isn't a valid GST number. Check it, then restart.")
+        raise Conflict("Your GST number isn't valid. Check it in Store details.")
     return store
 
 

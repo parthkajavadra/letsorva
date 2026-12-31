@@ -26,6 +26,7 @@ from shipping.models import Shipment
 from support import services as support_services
 from support.forms import ReplyForm
 from support.models import HelpRequest
+from web.models import current_store
 
 from . import reports
 from .access import staff_only
@@ -46,7 +47,7 @@ def courier_problems():
 
 def products_without_rate():
     """Without a GST rate a product can't be on an invoice. Only matters once the shop has a GST number."""
-    return Product.objects.filter(is_active=True, gst_rate=None) if settings.STORE["gstin"] else Product.objects.none()
+    return Product.objects.filter(is_active=True, gst_rate=None) if current_store()["gstin"] else Product.objects.none()
 
 
 # --- Dashboard -------------------------------------------------------------

@@ -6,6 +6,7 @@
   <a href="{% url 'panel-orders' %}?status=refund_due" class="{% if refunds_due %}now{% endif %}"><strong>{{ refunds_due }}</strong>Refunds to send</a>
   <a href="{% url 'panel-products' %}?show=low" class="{% if low_stock_count %}now{% endif %}"><strong>{{ low_stock_count }}</strong>Products running low</a>
 </div>
+{% if not store.address %}<p class="notice"><span><strong>Your business address is missing.</strong> Labels and invoices need it. <a href="{% url 'panel-store' %}">Add store details</a></span></p>{% endif %}
 {% if courier_problems %}<p class="notice error"><span><strong>{{ courier_problems }} parcel{{ courier_problems|pluralize }} with a courier problem.</strong> <a href="{% url 'panel-orders' %}?status=problem">See {{ courier_problems|pluralize:"it,them" }}</a></span></p>{% endif %}
 {% if no_rate %}<p class="notice"><span><strong>{{ no_rate }} product{{ no_rate|pluralize }} without a GST rate.</strong> Orders with {{ no_rate|pluralize:"it,them" }} can’t get an invoice. <a href="{% url 'panel-products' %}?show=no-gst">Set the rate</a></span></p>{% endif %}
 {% if no_invoice %}<p class="notice"><span><strong>{{ no_invoice }} shipped order{{ no_invoice|pluralize }} without an invoice.</strong> <a href="{% url 'panel-orders' %}?status=no_invoice">See {{ no_invoice|pluralize:"it,them" }}</a></span></p>{% endif %}
