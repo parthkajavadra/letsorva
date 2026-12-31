@@ -1,0 +1,13 @@
+{% extends "panel/print_base.html" %}{% load static %}
+{% block size %}@page { size: 100mm 150mm; margin: 0; }{% endblock %}
+{% block style %}.sheet { width: 100mm; height: 149mm; padding: 6mm; display: flex; flex-direction: column; } .sheet > * { padding-block: 3.5mm; border-bottom: 1.5px solid #000; } .sheet > :last-child { border: 0; }
+.head { display: flex; justify-content: space-between; align-items: center; padding-top: 0; } .head img { width: 42mm; height: auto; } .prepaid { font-weight: 700; font-size: 14pt; }
+.to { flex: 1; } .to strong { font-size: 17pt; line-height: 1.2; display: block; } .to p { font-size: 13pt; } .to .pin { font-size: 26pt; font-weight: 700; letter-spacing: 2px; }
+.long strong { font-size: 12pt; } .long p { font-size: 10pt; line-height: 1.3; }{% endblock %}
+{% block hint %}Label size 100 × 150 mm (4 × 6 inch), the usual size for label printers.{% endblock %}
+{% block sheets %}{% for order in orders %}<section class="sheet">
+  <div class="head"><img src="{% static 'web/brand/logo.webp' %}" width="720" height="154" alt="Letsorva"><span class="prepaid">PREPAID</span></div>
+  <div class="to{% if order.address|length > 100 or order.full_name|length > 40 %} long{% endif %}"><p class="small">Deliver to</p><strong>{{ order.full_name }}</strong><p>{{ order.address }}<br>{{ order.city }}, {{ order.state }}</p><p class="pin">{{ order.pincode }}</p><p>Phone: {{ order.phone }}</p></div>
+  <div><p>Order <strong>{{ order.number }}</strong></p><p class="small">{{ order.created_at|date:"j M Y" }}{% if order.courier %}. {{ order.courier }} {{ order.tracking_number }}{% endif %}. Paid online, do not collect cash.</p></div>
+  <div class="small"><p>From / return to</p><p><strong>{{ store.legal_name|default:"Letsorva" }}</strong></p><p>{{ store.address }}</p>{% if store.phone %}<p>Phone: {{ store.phone }}</p>{% endif %}</div>
+</section>{% endfor %}{% endblock %}

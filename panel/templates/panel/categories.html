@@ -1,0 +1,5 @@
+{% extends "panel/base.html" %}
+{% block page %}<h1>Categories</h1>
+<form method="post" class="form">{% csrf_token %}{% for field in form %}{% include "support/field.html" %}{% endfor %}
+<div class="row"><button class="button">{{ editing|yesno:"Save name,Add category" }}</button>{% if editing %}<button class="link danger" name="delete" formnovalidate data-confirm="Delete this category?">Delete</button><a href="{% url 'panel-categories' %}">Back</a>{% endif %}</div></form>
+{% if categories %}<div class="scroll"><table><tr><th>Category</th><th class="num">Products</th></tr>{% for category in categories %}<tr><td><a href="{% url 'panel-category' category.pk %}">{{ category.name }}</a></td><td class="num">{{ category.count }}</td></tr>{% endfor %}</table></div>{% endif %}{% endblock %}

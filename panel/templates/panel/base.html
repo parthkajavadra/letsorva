@@ -1,0 +1,44 @@
+{% load static %}<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{ title }} · Manage Letsorva</title>
+  <link rel="icon" type="image/png" href="{% static 'web/brand/tab-icon.png' %}">
+  <link rel="stylesheet" href="{% static 'web/style.css' %}">
+  <link rel="stylesheet" href="{% static 'panel/panel.css' %}">
+</head>
+<body class="manage">
+  <a class="skip" href="#main">Skip to content</a>
+  {% with at=request.resolver_match.url_name %}
+  <aside class="side">
+    <a href="{% url 'panel' %}"><img src="{% static 'web/brand/logo-light.webp' %}" width="720" height="154" alt="Letsorva dashboard"></a>
+    <nav aria-label="Manage">
+      <a href="{% url 'panel' %}" {% if at == "panel" %}aria-current="page"{% endif %}>Dashboard</a>
+      <a href="{% url 'panel-orders' %}" {% if "order" in at %}aria-current="page"{% endif %}>Orders</a>
+      <a href="{% url 'panel-products' %}" {% if "product" in at %}aria-current="page"{% endif %}>Products</a>
+      <a href="{% url 'panel-categories' %}" {% if "categor" in at %}aria-current="page"{% endif %}>Categories</a>
+      <a href="{% url 'panel-complaints' %}" {% if "complaint" in at %}aria-current="page"{% endif %}>Complaints</a>
+      <a href="{% url 'panel-reports' %}" {% if "report" in at %}aria-current="page"{% endif %}>Sales report</a>
+      <a href="{% url 'panel-gst' %}" {% if "gst" in at %}aria-current="page"{% endif %}>GST report</a>
+    </nav>
+    <nav class="other" aria-label="Other"><a href="/">View shop</a><a href="/account/">Account</a></nav>
+  </aside>
+  {% endwith %}
+  <main id="main">
+    {% for message in messages %}<p class="notice {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+    {% block page %}{% endblock %}
+  </main>
+  <script>
+    // Asks before anything that can't be undone, and blocks double clicks.
+    document.addEventListener("submit", (event) => {
+      const question = event.submitter?.dataset.confirm;
+      if (question && !confirm(question)) return event.preventDefault();
+      if (event.target.method === "post") setTimeout(() => event.target.querySelectorAll("button").forEach((b) => (b.disabled = true)));
+    });
+    // Coming back with the Back button shows the buttons working again.
+    addEventListener("pageshow", () => document.querySelectorAll("form button").forEach((b) => (b.disabled = false)));
+  </script>
+</body>
+</html>

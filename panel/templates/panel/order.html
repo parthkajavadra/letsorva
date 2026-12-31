@@ -1,0 +1,41 @@
+{% extends "panel/base.html" %}{% load money %}
+{% block page %}<p><a href="{% url 'panel-orders' %}">Orders</a></p>
+<h1>{{ order.number }} <span class="badge {{ order.status }}">{{ order.get_status_display }}</span></h1>
+<p class="muted">Ordered {{ order.created_at|date:"j M Y, g:i a" }}</p>
+{% url 'panel-order-action' order.number as action_url %}
+{% if payment.status == "refund_due" %}<form method="post" action="{% url 'panel-refund' order.number %}" class="notice row between">{% csrf_token %}<span><strong>Refund due.</strong> The customer is waiting for {{ payment.amount|rupees }}.</span><button class="button" data-confirm="Send {{ payment.amount|rupees }} back to {{ order.full_name }}? This can't be undone.">Send refund</button></form>{% endif %}
+<div class="two wide">
+  <div>
+    <h2>Items</h2>
+    <div class="scroll"><table><tr><th>Product</th><th class="num">Price</th><th class="num">Quantity</th><th class="num">Amount</th></tr>
+      {% for item in order.items.all %}<tr><td>{% if item.product_id %}<a href="{% url 'panel-product' item.product_id %}">{{ item.product_name }}</a>{% else %}{{ item.product_name }}{% endif %}</td><td class="num">{{ item.unit_price|rupees }}</td><td class="num">{{ item.quantity }}</td><td class="num">{{ item.line_total|rupees }}</td></tr>{% endfor %}
+      <tr><td colspan="3">Delivery</td><td class="num">{% if order.shipping %}{{ order.shipping|rupees }}{% else %}Free{% endif %}</td></tr>
+      <tr><td colspan="3"><strong>Total</strong></td><td class="num"><strong>{{ order.total|rupees }}</strong></td></tr></table></div>
+
+    <section id="courier">{% if shipment or courier_connected and order.status == "paid" %}{% include "panel/courier.html" %}{% endif %}</section>
+    {% if shipment %}
+    {% elif order.status == "paid" %}{% if courier_connected %}<details{% if ship_form.errors %} open{% endif %}><summary>Or ship it yourself</summary>{% else %}<h2>Ship this order</h2>{% endif %}
+    <p class="row"><a class="button quiet" target="_blank" href="{% url 'panel-labels' %}?order={{ order.number }}">Print label</a><a class="button quiet" target="_blank" href="{% url 'panel-slips' %}?order={{ order.number }}">Print packing slip</a></p>
+    <form method="post" action="{{ action_url }}" class="form">{% csrf_token %}
+      <div class="pair">{% for field in ship_form %}{% include "support/field.html" %}{% endfor %}</div>
+      <button class="button{% if courier_connected %} quiet{% endif %}" name="action" value="ship">Mark as shipped</button>
+      <p class="muted">The customer gets an email with these details.</p></form>{% if courier_connected %}</details>{% endif %}
+    {% elif order.status == "shipped" %}<h2>On its way</h2>
+    <form method="post" action="{{ action_url }}" class="form">{% csrf_token %}
+      <div class="pair">{% for field in ship_form %}{% include "support/field.html" %}{% endfor %}</div>
+      <div class="row"><button class="button quiet" name="action" value="tracking">Save details</button><button class="button" name="action" value="deliver">Mark as delivered</button></div></form>
+    <p><a target="_blank" href="{% url 'panel-labels' %}?order={{ order.number }}">Print the label again</a></p>
+    {% elif order.courier %}<h2>Delivery</h2><p>{{ order.courier }}{% if order.tracking_number %}, tracking number {{ order.tracking_number }}{% endif %}</p>{% endif %}
+
+    {% if order.status == "pending" or order.status == "paid" and not shipment %}<form method="post" action="{{ action_url }}">{% csrf_token %}<button class="link danger" name="action" value="cancel" data-confirm="Cancel this order{% if order.status == 'paid' %} and refund the customer{% endif %}?">Cancel order</button></form>{% endif %}
+    {% if order.status == "shipped" or order.status == "delivered" %}<form method="post" action="{{ action_url }}">{% csrf_token %}<button class="link danger" name="action" value="return" data-confirm="Has the parcel come back to you? This queues a full refund.">The parcel was returned</button></form>{% endif %}
+  </div>
+  <aside class="panel">
+    <h2>Deliver to</h2><p>{{ order.full_name }}<br>{{ order.address }}<br>{{ order.city }}, {{ order.state }} {{ order.pincode }}<br><a href="tel:{{ order.phone }}">{{ order.phone }}</a></p>
+    <h2>Customer</h2><p><a href="mailto:{{ order.user.email }}">{{ order.user.email }}</a><br><a href="{% url 'panel-orders' %}?q={{ order.user.email|urlencode }}">All their orders</a></p>
+    <h2>Payment</h2><p>{% if payment %}{{ payment.get_status_display }}<br><span class="muted">{{ payment.gateway|title }}{% if payment.provider_payment_id %}, {{ payment.provider_payment_id }}{% endif %}</span>{% else %}Not paid{% endif %}</p>
+    {% if documents or can_invoice %}<h2>Invoice</h2>{% for doc in documents %}<p>{% if doc.is_credit_note %}Credit note {% endif %}<a target="_blank" href="{% url 'panel-document' doc.pk %}">{{ doc.number }}</a> (<a target="_blank" href="{% url 'panel-document' doc.pk %}?copies=3">3 copies</a>)</p>{% endfor %}
+    {% if not documents %}{% if perms.orders.change_order %}<form method="post" action="{% url 'panel-make-invoices' %}">{% csrf_token %}<input type="hidden" name="order" value="{{ order.number }}"><button class="link">Make invoice now</button></form>{% endif %}{% if order.status == "paid" %}<p class="muted">Otherwise it’s made when the order ships.</p>{% endif %}{% endif %}{% endif %}
+    {% with order.help_requests.all as asked %}{% if asked %}<h2>Complaints</h2><p>{% for item in asked %}<a href="{% url 'panel-complaint' item.pk %}">{{ item.get_reason_display }}</a> ({{ item.get_status_display|lower }})<br>{% endfor %}</p>{% endif %}{% endwith %}
+  </aside>
+</div>{% endblock %}

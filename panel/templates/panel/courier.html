@@ -1,0 +1,46 @@
+{% load money %}{% url 'panel-courier' order.number as courier_url %}
+{% if shipment.is_booked %}
+<h2>{% if order.status == "paid" %}Courier booked{% else %}Delivery{% endif %}</h2>
+{% if shipment.provider == "test" %}<p class="muted">Practice courier: no real parcel, no real money. Connect Shiprocket in <code>.env</code> to book real ones.</p>{% endif %}
+{% if shipment.has_problem %}<p class="notice error"><strong>{{ shipment.status_text }}.</strong> Contact the courier or the customer.</p>{% endif %}
+{% if not shipment.pickup_booked and order.status == "paid" and not shipment.picked_up %}<form method="post" action="{{ courier_url }}" class="notice error row between">{% csrf_token %}<span><strong>No pickup yet.</strong> {{ shipment.error }}</span>{% if perms.orders.change_order %}<button class="button" name="action" value="pickup">Ask for pickup again</button>{% endif %}</form>{% endif %}
+<dl class="facts">
+  <div><dt>Courier</dt><dd>{{ shipment.courier }}</dd></div>
+  <div><dt>Tracking number</dt><dd>{% if order.tracking_url %}<a href="{{ order.tracking_url }}" target="_blank" rel="noopener">{{ shipment.awb }}</a>{% else %}{{ shipment.awb }}{% endif %}</dd></div>
+  <div><dt>Last update</dt><dd>{{ shipment.status_text|default:"Waiting for pickup" }}{% if shipment.status_at %}<br><span class="muted">{{ shipment.status_at|date:"j M, g:i a" }}</span>{% endif %}</dd></div>
+  {% if shipment.pickup_date and order.status == "paid" %}<div><dt>Pickup</dt><dd>{{ shipment.pickup_date|date:"j M Y" }}</dd></div>{% endif %}
+  {% if shipment.cost %}<div><dt>Cost</dt><dd>{{ shipment.cost|rupees }}</dd></div>{% endif %}
+</dl>
+<div class="row">
+  {% if order.status == "paid" or order.status == "shipped" %}<a class="button" target="_blank" href="{% if shipment.provider == 'shiprocket' %}{% url 'panel-courier-labels' %}{% else %}{% url 'panel-labels' %}{% endif %}?order={{ order.number }}">Print courier label</a>
+  <a class="button quiet" target="_blank" href="{% url 'panel-slips' %}?order={{ order.number }}">Print packing slip</a>{% endif %}
+</div>
+{% if perms.orders.change_order %}
+{% if order.status == "paid" or order.status == "shipped" %}<form method="post" action="{{ courier_url }}" class="row">{% csrf_token %}
+  {% if shipment.provider == "test" %}<button class="button quiet" name="action" value="practice">Practice: next courier update</button>{% else %}<button class="button quiet" name="action" value="track">Check where it is</button>{% endif %}</form>
+<form method="post" action="{% url 'panel-order-action' order.number %}" class="row">{% csrf_token %}
+  {% if order.status == "paid" %}<button class="button quiet" name="action" value="handed" data-confirm="Has the courier collected this parcel? The customer gets an email.">The courier has collected it</button>
+  {% else %}<button class="button quiet" name="action" value="deliver">Mark as delivered</button>{% endif %}
+  <span class="muted">Happens by itself when the courier reports it.</span></form>{% endif %}
+{% if order.status == "paid" and not shipment.picked_up %}<form method="post" action="{{ courier_url }}">{% csrf_token %}<button class="link danger" name="action" value="cancel" data-confirm="Cancel this courier booking? You can book another courier afterwards.">Cancel courier booking</button></form>{% endif %}
+{% endif %}
+
+{% elif order.status == "paid" %}
+<h2>Book a courier</h2>
+{% if practice %}<p class="muted">Practice courier: no real parcel, no real money. Connect Shiprocket in <code>.env</code> to book real ones.</p>{% endif %}
+{% if shipment %}<p class="notice"><span><strong>This booking didn't finish.</strong> {{ shipment.error }} Continue below: you won't be charged twice.</span></p>
+<p>Parcel: {{ shipment.weight }} g, {{ shipment.length }} × {{ shipment.width }} × {{ shipment.height }} cm</p>
+<div class="row">{% if offers is None %}<a class="button" href="?prices=1#courier">Continue booking</a>{% endif %}<form method="post" action="{{ courier_url }}">{% csrf_token %}<button class="link danger" name="action" value="cancel">Start again</button></form></div>
+{% else %}
+<form method="get" action="#courier" class="form parcel">
+  <div class="sizes">{% for field in parcel_form %}{% include "support/field.html" %}{% endfor %}</div>
+  <button class="button{% if offers %} quiet{% endif %}">See courier prices</button>
+  <p class="muted">Weigh and measure the packed box. Couriers charge extra if it's wrong.</p></form>
+{% endif %}
+{% if offers %}<div class="scroll"><table class="offers"><tr><th>Courier</th><th>Delivery</th><th class="num">Price</th><th><span class="hide">Book</span></th></tr>
+  {% for offer in offers %}<tr><td>{{ offer.name }}{% if offer.recommended %} <span class="badge delivered">Recommended</span>{% endif %}</td>
+    <td>{% if offer.days %}About {{ offer.days }} day{{ offer.days|pluralize }}{% else %}Not known{% endif %}</td><td class="num">{{ offer.price|rupees }}</td>
+    <td class="num"><form method="post" action="{{ courier_url }}">{% csrf_token %}{% for name, value in parcel.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}<input type="hidden" name="courier" value="{{ offer.id }}"><input type="hidden" name="price" value="{{ offer.price }}">
+      <button class="button" name="action" value="book" data-confirm="Book {{ offer.name }} for {{ offer.price|rupees }}?{% if not practice %} Shiprocket takes this from your balance.{% endif %}">Book</button></form></td></tr>{% endfor %}</table></div>
+{% elif offers is not None %}<p class="notice">No courier delivers this parcel to {{ order.pincode }}. Check the weight and size, or ship it yourself below.</p>{% endif %}
+{% endif %}

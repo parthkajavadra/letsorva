@@ -1,0 +1,13 @@
+{% extends "panel/base.html" %}{% load money %}
+{% block page %}<div class="row between"><h1>Products</h1>
+<div class="row"><form class="find" role="search">{% if show %}<input type="hidden" name="show" value="{{ show }}">{% endif %}<input type="search" name="q" value="{{ q }}" placeholder="Name or category" aria-label="Search products"><button class="button quiet">Search</button></form><a class="button" href="{% url 'panel-product-new' %}">Add a product</a></div></div>
+<nav class="tabs" aria-label="Show">{% for value, label in tabs %}<a href="?show={{ value }}" {% if value == show %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% if page.object_list %}<div class="scroll"><table>
+  <tr><th>Product</th><th>Category</th><th class="num">Price</th><th class="num">In stock</th><th>Shop</th></tr>
+  {% for product in page %}<tr>
+    <td><a class="thing" href="{% url 'panel-product' product.pk %}">{% if product.image %}<img src="{{ product.image.url }}" alt="" width="48" height="48" loading="lazy">{% else %}<span class="nophoto"></span>{% endif %}{{ product.name }}</a></td>
+    <td>{{ product.category.name }}</td><td class="num">{{ product.price|rupees }}</td>
+    <td class="num">{% if product.stock <= low %}<strong class="low">{{ product.stock }}</strong>{% else %}{{ product.stock }}{% endif %}</td>
+    <td>{{ product.is_active|yesno:"Visible,Hidden" }}</td></tr>{% endfor %}
+</table></div>{% include "panel/pager.html" %}
+{% else %}<p>{% if q %}No products match “{{ q }}”.{% else %}No products here.{% endif %}</p>{% endif %}{% endblock %}

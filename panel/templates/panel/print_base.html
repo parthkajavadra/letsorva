@@ -1,0 +1,9 @@
+{% load static %}<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><title>{{ title }}</title><style>
+{% block size %}{% endblock %}
+* { box-sizing: border-box; } body { margin: 0; color: #000; font: 12pt/1.4 "Avenir Next", "Segoe UI", Arial, sans-serif; }
+p { margin: 0; } .sheet { break-after: page; background: #fff; overflow-wrap: anywhere; } .sheet:last-child { break-after: auto; }
+.small { font-size: 9pt; } .screen { padding: 14px; background: #013a26; color: #fff; font-size: 11pt; } .screen button { font: inherit; padding: 6px 18px; }
+@media screen { body { background: #ccd8d1; } .sheet { margin: 16px auto; } } @media print { .screen { display: none; } }
+{% block style %}{% endblock %}</style></head><body>
+<div class="screen"><button onclick="print()">Print</button> {% block hint %}{% endblock %}{% if not store.address %}<p><strong>Your return address is missing.</strong> Set STORE_LEGAL_NAME, STORE_ADDRESS and STORE_PHONE in .env, then restart.</p>{% endif %}</div>
+{% block sheets %}{% endblock %}</body></html>

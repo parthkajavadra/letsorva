@@ -1,0 +1,10 @@
+{% extends "panel/base.html" %}
+{% block page %}<p><a href="{% url 'panel-products' %}">Products</a></p><h1>{{ title }}</h1>
+{% if no_categories %}<p class="notice">Products need a category. <a href="{% url 'panel-categories' %}">Add your first category</a>.</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}{{ form.stock_was }}{{ form.non_field_errors }}
+  {% for field in form.visible_fields %}{% if field.name == "packed_weight" %}<fieldset class="sizes"><legend>Packed parcel <span class="muted">(optional, fills in courier bookings)</span></legend>{% endif %}{% if field.name == "is_active" %}<label class="check">{{ field }}{{ field.label }}</label>
+  {% elif field.name == "image" %}{% if product.image and product.pk %}<img class="preview" src="{{ product.image.url }}" alt="Current photo" width="140" height="140">{% endif %}{% include "support/field.html" %}
+  {% else %}{% include "support/field.html" %}{% endif %}{% if field.name == "packed_height" %}</fieldset>{% endif %}{% endfor %}
+  <button class="button">Save product</button></form>
+{% if product.pk %}<p><a href="{{ product.get_absolute_url }}">See it in the shop</a></p>
+<form method="post" action="{% url 'panel-product-delete' product.pk %}">{% csrf_token %}<button class="link danger" data-confirm="Delete {{ product.name }}? This can't be undone. To stop selling it for now, hide it instead.">Delete product</button></form>{% endif %}{% endblock %}

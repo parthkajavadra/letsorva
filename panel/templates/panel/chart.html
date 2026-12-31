@@ -1,0 +1,12 @@
+{% load money %}
+{% if chart.top %}<div class="chart" role="img" aria-label="Sales per {{ chart.monthly|yesno:'month,day' }}. The highest is {{ chart.top|rupees }}. The table below has every number.">
+  <div class="chart-top"><span>{{ chart.top|rupees }}</span></div>
+  <div class="bars">{% for row in chart.rows %}<div class="slot {% if forloop.counter0 > forloop.revcounter0 %}late{% endif %}"><div class="column" style="height:{{ row.height }}%"></div>
+    <span class="tip">{% if chart.monthly %}{{ row.day|date:"M Y" }}{% else %}{{ row.day|date:"j M" }}{% endif %}: <strong>{{ row.sales|rupees }}</strong>, {{ row.orders }} order{{ row.orders|pluralize }}</span></div>{% endfor %}</div>
+  <div class="days">{% for row in chart.rows %}<span>{% if row.label %}{% if chart.monthly %}{{ row.day|date:"M y" }}{% else %}{{ row.day|date:"j M" }}{% endif %}{% endif %}</span>{% endfor %}</div>
+</div>
+<details><summary>Show as a table</summary><div class="scroll"><table>
+  <tr><th>{{ chart.monthly|yesno:"Month,Day" }}</th><th class="num">Orders</th><th class="num">Sales</th></tr>
+  {% for row in chart.rows %}<tr><td>{% if chart.monthly %}{{ row.day|date:"F Y" }}{% else %}{{ row.day|date:"j M Y" }}{% endif %}</td><td class="num">{{ row.orders }}</td><td class="num">{{ row.sales|rupees }}</td></tr>{% endfor %}
+</table></div></details>
+{% else %}<p class="muted">No sales in this period yet.</p>{% endif %}

@@ -1,0 +1,18 @@
+{% extends "panel/base.html" %}{% load money %}
+{% block page %}<div class="row between"><h1>Orders</h1>
+<form class="find" role="search">{% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}<input type="search" name="q" value="{{ q }}" placeholder="Order, name, phone, email" aria-label="Search orders"><button class="button quiet">Search</button></form></div>
+<nav class="tabs" aria-label="Order status">{% for value, label, count in tabs %}<a href="?status={{ value }}" {% if value == status %}aria-current="page"{% endif %}>{{ label }} <span>{{ count }}</span></a>{% endfor %}</nav>
+{% if page.object_list %}<form method="get" action="{% url 'panel-labels' %}" target="_blank">
+<div class="scroll"><table>
+  <tr><th><span class="hide">Choose</span></th><th>Order</th><th>Customer</th><th>Ordered</th><th>Status</th><th class="num">Total</th></tr>
+  {% for order in page %}<tr>
+    <td>{% if order.status == "paid" or order.status == "shipped" or order.status == "delivered" %}<input type="checkbox" name="order" value="{{ order.number }}" aria-label="Choose {{ order.number }}">{% endif %}</td>
+    <td><a href="{% url 'panel-order' order.number %}">{{ order.number }}</a><br><span class="muted">{{ order.lines }} product{{ order.lines|pluralize }}</span></td>
+    <td>{{ order.full_name }}<br><span class="muted">{{ order.city }}, {{ order.state }}</span></td>
+    <td>{{ order.created_at|date:"j M Y" }}<br><span class="muted">{{ order.created_at|date:"g:i a" }}</span></td>
+    <td><span class="badge {{ order.status }}">{{ order.get_status_display }}</span>{% if order.booked and order.status == "paid" or order.booked and order.status == "shipped" %}<br><span class="{% if order.problem %}low{% else %}muted{% endif %}">{{ order.delivery|default:"Courier booked" }}</span>{% endif %}{% if order.payment.status == "refund_due" %}<br><span class="low">Refund due</span>{% endif %}</td>
+    <td class="num">{{ order.total|rupees }}</td></tr>{% endfor %}
+</table></div>
+{% if status != "pending" and status != "cancelled" and status != "returned" and status != "refund_due" %}<p class="row"><button class="button">Print labels</button><button class="button quiet" formaction="{% url 'panel-slips' %}">Print packing slips</button><button class="button quiet" formaction="{% url 'panel-invoices' %}">Print invoices</button>{% if official_labels %}<button class="button quiet" formaction="{% url 'panel-courier-labels' %}">Print courier labels</button>{% endif %}<span class="muted">for the orders you tick</span></p>{% endif %}
+</form>{% include "panel/pager.html" %}
+{% else %}<p>{% if q %}No orders match “{{ q }}”.{% else %}No orders here.{% endif %}</p>{% endif %}{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "panel/base.html" %}
+{% block page %}<h1>Complaints</h1>
+<nav class="tabs" aria-label="Status">{% for value, label, count in tabs %}<a href="?status={{ value }}" {% if value == status %}aria-current="page"{% endif %}>{{ label }} <span>{{ count }}</span></a>{% endfor %}</nav>
+{% if page.object_list %}<div class="scroll"><table><tr><th>Complaint</th><th>Customer</th><th>Order</th><th>Last change</th><th>Status</th></tr>
+{% for item in page %}<tr><td><a href="{% url 'panel-complaint' item.pk %}">{{ item.get_reason_display }}</a></td><td>{{ item.order.full_name }}</td><td><a href="{% url 'panel-order' item.order.number %}">{{ item.order }}</a></td><td>{{ item.updated_at|date:"j M, g:i a" }}</td><td><span class="badge {{ item.status }}">{% if item.status == "waiting" %}Needs a reply{% else %}{{ item.get_status_display }}{% endif %}</span></td></tr>{% endfor %}
+</table></div>{% include "panel/pager.html" %}{% else %}<p>Nothing here. Customers write to you from their order page, with “Get help with this order”.</p>{% endif %}{% endblock %}

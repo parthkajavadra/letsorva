@@ -1,0 +1,7 @@
+{% extends "panel/base.html" %}
+{% block page %}<p><a href="{% url 'panel-complaints' %}">Complaints</a></p>
+<h1>{{ help_request.get_reason_display }}</h1>
+<p>{{ help_request.order.full_name }}, order <a href="{% url 'panel-order' help_request.order.number %}">{{ help_request.order }}</a> ({{ help_request.order.get_status_display|lower }})</p>
+{% include "support/thread.html" %}
+<form class="form" method="post">{% csrf_token %}{% for field in form %}{% include "support/field.html" %}{% endfor %}
+<div class="row"><button class="button">Send reply</button>{% if help_request.status != "closed" %}<button class="button quiet" name="close" formnovalidate>Close complaint</button>{% endif %}</div></form>{% endblock %}

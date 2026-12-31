@@ -1,0 +1,25 @@
+{% extends "panel/base.html" %}{% load money %}
+{% block page %}<h1>Dashboard</h1>
+<div class="todo">
+  <a href="{% url 'panel-orders' %}?status=paid" class="{% if to_ship_count %}now{% endif %}"><strong>{{ to_ship_count }}</strong>Orders to ship</a>
+  <a href="{% url 'panel-complaints' %}" class="{% if complaints %}now{% endif %}"><strong>{{ complaints }}</strong>Complaints to answer</a>
+  <a href="{% url 'panel-orders' %}?status=refund_due" class="{% if refunds_due %}now{% endif %}"><strong>{{ refunds_due }}</strong>Refunds to send</a>
+  <a href="{% url 'panel-products' %}?show=low" class="{% if low_stock_count %}now{% endif %}"><strong>{{ low_stock_count }}</strong>Products running low</a>
+</div>
+{% if courier_problems %}<p class="notice error"><span><strong>{{ courier_problems }} parcel{{ courier_problems|pluralize }} with a courier problem.</strong> <a href="{% url 'panel-orders' %}?status=problem">See {{ courier_problems|pluralize:"it,them" }}</a></span></p>{% endif %}
+{% if no_rate %}<p class="notice"><span><strong>{{ no_rate }} product{{ no_rate|pluralize }} without a GST rate.</strong> Orders with {{ no_rate|pluralize:"it,them" }} can’t get an invoice. <a href="{% url 'panel-products' %}?show=no-gst">Set the rate</a></span></p>{% endif %}
+{% if no_invoice %}<p class="notice"><span><strong>{{ no_invoice }} shipped order{{ no_invoice|pluralize }} without an invoice.</strong> <a href="{% url 'panel-orders' %}?status=no_invoice">See {{ no_invoice|pluralize:"it,them" }}</a></span></p>{% endif %}
+<div class="row between"><h2>Sales</h2><a href="{% url 'panel-reports' %}">Full sales report</a></div>
+<div class="figures">{% for label, numbers in sales %}<div><span>{{ label }}</span><strong>{{ numbers.sales|rupees }}</strong><span>{{ numbers.orders }} order{{ numbers.orders|pluralize }}</span></div>{% endfor %}</div>
+<h3>Sales per day, last 30 days</h3>
+{% include "panel/chart.html" %}
+<div class="two">
+  <section><h2>Waiting longest to ship</h2>
+  {% if to_ship %}<div class="scroll"><table><tr><th>Order</th><th>Customer</th><th>Ordered</th><th class="num">Total</th></tr>
+    {% for order in to_ship %}<tr><td><a href="{% url 'panel-order' order.number %}">{{ order.number }}</a></td><td>{{ order.full_name }}</td><td>{{ order.created_at|date:"j M, g:i a" }}</td><td class="num">{{ order.total|rupees }}</td></tr>{% endfor %}
+  </table></div>{% else %}<p class="muted">Nothing to ship right now.</p>{% endif %}</section>
+  <section><h2>Running low</h2>
+  {% if low_stock %}<div class="scroll"><table><tr><th>Product</th><th class="num">Left</th></tr>
+    {% for product in low_stock %}<tr><td><a href="{% url 'panel-product' product.pk %}">{{ product.name }}</a></td><td class="num">{{ product.stock }}</td></tr>{% endfor %}
+  </table></div>{% else %}<p class="muted">Every product has enough stock.</p>{% endif %}</section>
+</div>{% endblock %}

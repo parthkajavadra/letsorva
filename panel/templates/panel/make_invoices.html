@@ -1,0 +1,6 @@
+{% extends "panel/base.html" %}{% load money %}
+{% block page %}<h1>Make {{ missing|length }} invoice{{ missing|length|pluralize }}?</h1>
+<p>These orders have no invoice yet. Each gets the next number. An invoice can’t be changed afterwards.</p>
+<div class="scroll"><table><tr><th>Order</th><th>Customer</th><th>Status</th><th class="num">Total</th></tr>
+{% for order in missing %}<tr><td><a href="{% url 'panel-order' order.number %}">{{ order.number }}</a></td><td>{{ order.full_name }}</td><td><span class="badge {{ order.status }}">{{ order.get_status_display }}</span></td><td class="num">{{ order.total|rupees }}</td></tr>{% endfor %}</table></div>
+<form method="post" action="{% url 'panel-make-invoices' %}" class="row" style="margin-top:1.25rem">{% csrf_token %}{% for number in numbers %}<input type="hidden" name="order" value="{{ number }}">{% endfor %}<button class="button">Make and print</button><a class="button quiet" href="{% url 'panel-orders' %}">Back</a></form>{% endblock %}

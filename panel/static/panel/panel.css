@@ -1,0 +1,88 @@
+/* The owner's panel. Colours, buttons and tables come from web/style.css. */
+.manage { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+.side { background: var(--dark); padding: 1.5rem 0; }
+.side img { display: block; width: 150px; margin: 0 1.25rem 1.5rem; }
+.side nav { display: grid; }
+.side nav a { padding: .6rem 1.25rem; color: #d3e4da; text-decoration: none; border-left: 5px solid transparent; }
+.side nav a:hover { color: #fff; background: var(--dark-2); }
+.side nav a[aria-current] { color: #fff; font-weight: 600; border-color: var(--leaf); background: var(--dark-2); }
+.side .other { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #1c5c43; }
+.manage main { padding: 2rem 2.5rem 4rem; max-width: 1280px; width: 100%; }
+.manage h1 { font-size: 1.7rem; margin-bottom: 1rem; }
+.manage h1 .badge { vertical-align: middle; letter-spacing: 0; }
+.manage h3 { font-size: 1rem; margin: 1.75rem 0 .75rem; }
+.manage .button { padding: .55rem 1.1rem; }
+.manage .notice { margin: 0 0 1.25rem; align-items: center; }
+.manage .notice.error { border-color: var(--red); color: var(--red); }
+.manage form + form, .manage .form + .scroll { margin-top: 1.5rem; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th:not(:last-child).num, td:not(:last-child).num { padding-right: 1.5rem; }
+.hide { position: absolute; left: -999px; }
+.find { display: flex; gap: .5rem; }
+.find input { min-width: 0; width: 15rem; }
+
+.tabs { display: flex; gap: 1.5rem; margin: .5rem 0 1.25rem; border-bottom: 1px solid var(--line); overflow-x: auto; white-space: nowrap; }
+.tabs a { padding: .5rem 0; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; }
+.tabs a:hover { color: var(--dark); }
+.tabs a[aria-current] { color: var(--dark); font-weight: 600; border-color: var(--leaf); }
+
+.todo, .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.todo a { display: grid; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); text-decoration: none; }
+.todo a:hover { border-color: var(--dark); }
+.todo strong { font-size: 1.9rem; line-height: 1.2; }
+.todo .now { background: #fff3ea; border-color: #ffc199; color: var(--dark); }
+.figures div { display: grid; align-content: start; }
+.figures strong { font-size: 1.6rem; line-height: 1.3; }
+.figures span { color: var(--muted); font-size: .92rem; }
+
+.chart { max-width: 900px; }
+.chart-top { border-bottom: 1px solid var(--line); font-size: .82rem; color: var(--muted); }
+.bars { display: flex; height: 170px; border-bottom: 1px solid #7b9485; }
+.slot { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; }
+.column { width: calc(100% - 2px); max-width: 24px; background: var(--dark-2); border-radius: 4px 4px 0 0; }
+.slot:hover { background: var(--wash); }
+.slot:hover .column { background: var(--leaf); }
+.tip { display: none; position: absolute; z-index: 2; bottom: calc(100% - 2rem); left: 0; padding: .35rem .7rem; border-radius: 8px; background: var(--dark); color: #fff; font-size: .85rem; white-space: nowrap; pointer-events: none; }
+.late .tip { left: auto; right: 0; }
+.slot:hover .tip { display: block; }
+.days { display: flex; font-size: .82rem; color: var(--muted); height: 1.5rem; }
+.days span { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: visible; }
+details { margin-top: .75rem; max-width: 900px; }
+summary { cursor: pointer; color: var(--dark-2); }
+
+.two { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.two.wide { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.two.wide h2:first-child { margin-top: 0; }
+.manage .panel h2 { font-size: 1.05rem; margin: 1.25rem 0 .25rem; }
+.manage .panel h2:first-child { margin-top: 0; }
+.manage .panel p { margin: 0; overflow-wrap: anywhere; }
+.thing { display: flex; align-items: center; gap: .8rem; }
+.thing img, .nophoto { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #e4efe8; flex: none; }
+.preview { border-radius: 10px; object-fit: cover; }
+.dates { margin-bottom: 1rem; }
+.manage .pager a { padding: .4rem 1rem; }
+
+@media (max-width: 860px) {
+  .manage { display: block; }
+  .side { padding: 1rem 0 0; }
+  .side img { margin-bottom: .6rem; width: 130px; }
+  .side nav, .side .other { display: flex; overflow-x: auto; margin: 0; padding: 0; border: 0; white-space: nowrap; }
+  .side nav a { border-left: 0; border-bottom: 4px solid transparent; padding: .5rem 1rem; }
+  .manage main { padding: 1.25rem; }
+  .two, .two.wide { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
+@media (max-width: 1000px) { .todo, .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.manage td { vertical-align: middle; }
+
+.sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: end; border: 0; margin: 0; padding: 0; min-width: 0; }
+.sizes legend { padding: 0; margin-bottom: .5rem; font-weight: 600; }
+.manage .form.parcel { max-width: 640px; }
+.facts { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin: 0 0 1.25rem; }
+.facts dt { color: var(--muted); font-size: .92rem; }
+.facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.facts dd .muted { font-weight: 400; }
+.offers form { margin: 0; }
+@media (max-width: 600px) { .sizes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#courier > form, #courier > .scroll { margin-top: 1rem; }
+#courier h2:first-child { margin-top: 1.75rem; }
+#courier ~ form { margin-top: 1rem; }

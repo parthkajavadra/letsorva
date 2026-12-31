@@ -1,0 +1,12 @@
+{% extends "panel/print_base.html" %}{% load static money %}
+{% block size %}@page { size: A4; margin: 15mm; }{% endblock %}
+{% block style %}@media screen { .sheet { width: 210mm; padding: 15mm; } } .sheet img { width: 50mm; height: auto; } h1 { font-size: 18pt; margin: 8mm 0 4mm; } .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-bottom: 8mm; } table { width: 100%; border-collapse: collapse; margin-bottom: 8mm; } th, td { text-align: left; padding: 2.5mm 0; border-bottom: 1px solid #999; } .num { text-align: right; }{% endblock %}
+{% block hint %}Put one slip inside each parcel. It isn’t an invoice.{% endblock %}
+{% block sheets %}{% for order in orders %}<section class="sheet">
+  <img src="{% static 'web/brand/logo.webp' %}" width="720" height="154" alt="Letsorva"><h1>Packing slip</h1>
+  <div class="cols"><p><strong>Order {{ order.number }}</strong><br>{{ order.created_at|date:"j M Y" }}</p><p><strong>{{ order.full_name }}</strong><br>{{ order.address }}<br>{{ order.city }}, {{ order.state }} {{ order.pincode }}</p></div>
+  <table><tr><th>Product</th><th class="num">Quantity</th><th class="num">Amount</th></tr>
+  {% for item in order.items.all %}<tr><td>{{ item.product_name }}</td><td class="num">{{ item.quantity }}</td><td class="num">{{ item.line_total|rupees }}</td></tr>{% endfor %}
+  <tr><td colspan="2">Delivery</td><td class="num">{% if order.shipping %}{{ order.shipping|rupees }}{% else %}Free{% endif %}</td></tr><tr><td colspan="2"><strong>Total paid</strong></td><td class="num"><strong>{{ order.total|rupees }}</strong></td></tr></table>
+  <p>Thank you for shopping with Letsorva.</p><p class="small">Something wrong? Open your order on our website and choose “Get help with this order”.{% if store.email %} Or write to {{ store.email }}.{% endif %}</p>
+</section>{% endfor %}{% endblock %}
