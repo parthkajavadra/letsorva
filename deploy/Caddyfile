@@ -1,0 +1,21 @@
+# The public web server. Caddy gets and renews the HTTPS certificate by itself.
+{$DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 8MB
+	}
+	handle_path /media/* {
+		root * /uploads
+		header X-Content-Type-Options nosniff
+		header Cache-Control "public, max-age=604800"
+		file_server
+	}
+	handle {
+		reverse_proxy web:8000
+	}
+}
+
+# www.letsorva.com opens the same shop without the www.
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}

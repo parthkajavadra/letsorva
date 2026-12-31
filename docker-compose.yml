@@ -1,0 +1,58 @@
+# The whole store on one server: docker compose up -d --build
+x-app: &app
+  build: .
+  image: letsorva
+  restart: unless-stopped
+  env_file: .env
+  environment: &env
+    DEBUG: "0"
+    BEHIND_PROXY: "1"
+    NUM_PROXIES: "1"
+    ALLOWED_HOSTS: ${DOMAIN},localhost
+    SITE_URL: https://${DOMAIN}
+    DATABASE_URL: postgres://letsorva:${POSTGRES_PASSWORD}@db:5432/letsorva
+    MEDIA_ROOT: /uploads
+  volumes: [media:/uploads]  # not /media, which the Caddy image already has
+
+services:
+  web:
+    <<: *app
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health/', timeout=5)"]
+      interval: 15s
+      start_period: 40s
+
+  # Every five minutes: cancel unpaid orders, return their stock, and ask where parcels are.
+  jobs:
+    <<: *app
+    command: sh -c "while true; do python manage.py expire_orders; python manage.py update_tracking; python manage.py clearsessions; sleep 300; done"
+    depends_on:
+      web: { condition: service_healthy }
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: letsorva
+      POSTGRES_DB: letsorva
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U letsorva"]
+      interval: 5s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/uploads:ro
+      - caddy:/data
+    depends_on: [web]
+
+volumes: { db: {}, media: {}, caddy: {} }
