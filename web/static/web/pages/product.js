@@ -1,5 +1,6 @@
 import { api } from "../api.js";
 import { app, card, draw, el, goToLogin, money, picture, run, setCartCount, signedIn, start, toast } from "../ui.js";
+import { reviews } from "../reviews.js";
 
 start(async () => {
   const product = await api("GET", `/products/${app.dataset.slug}/`);
@@ -34,6 +35,7 @@ start(async () => {
           "multipleSellers" in document.body.dataset && el("li", {}, `Sold by ${product.seller_name}`),
           el("li", {}, el("a", { href: "/delivery/" }, "Delivery costs and tracking")),
           el("li", {}, el("a", { href: "/returns/" }, "Returns and refunds"))))),
+    product.is_active && reviews(product.slug),
     others.length > 0 && el("section", {},
       el("h2", {}, `More in ${product.category_name}`), el("div", { class: "grid" }, others.map(card))));
 });

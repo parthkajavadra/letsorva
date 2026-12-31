@@ -17,7 +17,8 @@ function show(order) {
     el("div", { class: "split" },
       el("div", {},
         el("ul", { class: "summary" }, order.items.map((item) =>
-          el("li", {}, el("span", {}, `${item.quantity} × ${item.product_name}`), el("span", {}, money(item.line_total))))),
+          el("li", {}, el("span", {}, `${item.quantity} × ${item.product_name}`,
+            order.status === "delivered" && item.product_slug && [" ", el("a", { href: `/products/${item.product_slug}/#reviews` }, "Write a review")]), el("span", {}, money(item.line_total))))),
         totals(order),
         order.status === "pending" && payButton(),
         order.documents.length > 0 && el("p", { class: "row" }, order.documents.map((kind) =>
