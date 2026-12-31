@@ -1,0 +1,52 @@
+{% extends "web/base.html" %}{% load static money %}
+{% block title %}Letsorva: shop home, kitchen, electronics and more{% endblock %}
+{% block body %}
+<main id="app" class="home" data-signed-in="{{ user.is_authenticated|yesno:'1,' }}">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1>Fill your bag with things you’ll use every day</h1>
+        <p>Home, kitchen, desk and tech {% if multiple_sellers %}from independent sellers, {% endif %}all in one cart.</p>
+        <a class="button" href="/shop/">Shop all products</a>
+      </div>
+      {% if hero %}<div class="bags">
+        {% for product in hero %}<a class="bag" href="{{ product.get_absolute_url }}">
+          <img src="{{ product.image.url }}" alt="" width="600" height="600">
+          <span>{{ product.name }}</span><strong>{{ product.price|rupees }}</strong>
+        </a>{% endfor %}
+      </div>{% endif %}
+    </div>
+    <svg class="swoosh" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150C330 62 800 14 1440 8 960 54 520 96 230 150Z" fill="#7dba4c"/><path d="M230 150C520 96 960 54 1440 8V150Z" fill="#fff"/></svg>
+  </section>
+
+  {% if categories %}<section class="wrap">
+    <h2>Shop by category</h2>
+    <div class="category-grid">
+      {% for entry in categories %}<a href="/shop/?category={{ entry.category.slug }}"><img src="{{ entry.sample.image.url }}" alt="" width="600" height="600" loading="lazy"><span>{{ entry.category.name }}</span></a>{% endfor %}
+    </div>
+  </section>{% endif %}
+
+  {% if newest %}<section class="wrap">
+    <div class="row between"><h2>New arrivals</h2><a href="/shop/">See all products</a></div>
+    <div class="grid">
+      {% for product in newest %}<a class="card" href="{{ product.get_absolute_url }}">
+        {% if product.image %}<img class="picture" src="{{ product.image.url }}" alt="" width="600" height="600" loading="lazy">{% else %}<span class="picture" aria-hidden="true">{{ product.name|first }}</span>{% endif %}
+        <span class="card-name">{{ product.name }}</span><span class="price">{{ product.price|rupees }}</span>
+        {% if product.stock <= 5 %}<span class="low">Only {{ product.stock }} left</span>{% endif %}
+      </a>{% endfor %}
+    </div>
+  </section>{% endif %}
+
+  <section class="wrap promises">
+    <div><h2>{% if shipping_fee %}Free delivery from {{ free_shipping_from|rupees }}{% else %}Free delivery{% endif %}</h2><p>{% if shipping_fee %}Smaller orders ship for a flat {{ shipping_fee|rupees }}.{% else %}On every order.{% endif %} <a href="/delivery/">Delivery details</a></p></div>
+    <div><h2>{{ return_days }} days to return</h2><p>Changed your mind? Send it back for a refund. <a href="/returns/">How returns work</a></p></div>
+    <div><h2>Pay your way</h2><p>UPI, cards, netbanking and wallets, handled securely by Razorpay.</p></div>
+  </section>
+
+  {% if multiple_sellers and not user.is_authenticated %}<section class="wrap"><div class="sell">
+    <div><h2>Have something to sell?</h2><p>Open a seller account, add your products and get paid orders in one place.</p></div>
+    <a class="button" href="/register/?role=seller">Start selling</a>
+  </div></section>{% endif %}
+</main>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/site.js' %}"></script>{% endblock %}

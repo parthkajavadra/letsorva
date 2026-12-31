@@ -1,0 +1,14 @@
+{% load money %}{% autoescape off %}Hello {{ name }},
+
+{{ message }}
+
+{% for item in items %}{{ item.quantity }} x {{ item.product_name }}: {{ item.line_total|rupees }}
+{% endfor %}{% if order %}Delivery: {% if order.shipping %}{{ order.shipping|rupees }}{% else %}Free{% endif %}
+Total: {{ order.total|rupees }}
+
+Delivering to: {{ order.full_name }}, {{ order.address }}, {{ order.city }}, {{ order.state }} {{ order.pincode }}
+{% endif %}
+{{ link_text }}: {{ link }}
+
+{{ store.name }}{% if store.email %}
+{{ store.email }}{% endif %}{% endautoescape %}

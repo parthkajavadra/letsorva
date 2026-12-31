@@ -1,0 +1,11 @@
+{% extends "web/base.html" %}
+{% block body %}<main id="app" class="wrap prose">
+<h1>{{ title }}</h1>
+<h2>Cancelling</h2>
+<p>You can cancel any order that hasn’t shipped yet from <a href="/orders/">Your orders</a>. If you’ve paid, we refund the full amount.</p>
+<h2>Returning</h2>
+<p>You can return an order within {{ return_days }} days of delivery. Items must be unused and in their original packaging. If something arrived damaged or isn’t what you ordered, tell us and we’ll put it right.</p>
+<p>To start a return, open the order in <a href="/orders/">Your orders</a> and choose “Get help with this order”. We’ll tell you where to send it.</p>
+<h2>Refunds</h2>
+<p>Once your order is cancelled, or your return reaches us, we refund your original payment method and email you. Banks usually take 5 to 7 working days to show the money.</p>
+</main>{% endblock %}

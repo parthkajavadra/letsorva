@@ -1,0 +1,10 @@
+{% extends "web/base.html" %}{% load money %}
+{% block body %}<main id="app" class="wrap prose">
+<h1>{{ title }}</h1>
+<h2>What it costs</h2>
+<p>{% if shipping_fee %}Delivery is a flat {{ shipping_fee|rupees }} per order. It’s free when your items total {{ free_shipping_from|rupees }} or more.{% else %}Delivery is free on every order.{% endif %} You see the exact amount in your cart, before you pay.</p>
+<h2>Where we deliver</h2>
+<p>We deliver to addresses in India.</p>
+<h2>Following your order</h2>
+<p>We email you when your order ships, with the courier and tracking number if there is one. You can also see both under <a href="/orders/">Your orders</a>.</p>
+</main>{% endblock %}

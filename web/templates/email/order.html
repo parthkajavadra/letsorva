@@ -1,0 +1,17 @@
+{% load money %}<!doctype html>
+<html lang="en"><body style="margin:0;background:#eff6f1;font-family:Arial,sans-serif;color:#013a26;line-height:1.5">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-top:5px solid #7dba4c">
+<tr><td style="padding:28px">
+  <p style="font-size:20px;font-weight:bold;margin:0 0 20px">LETSORVA</p>
+  <h1 style="font-size:22px;margin:0 0 12px">{{ subject }}</h1>
+  <p>Hello {{ name }},</p><p>{{ message }}</p>
+  {% if items %}<table width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0;border-top:1px solid #d6e3db">
+    {% for item in items %}<tr><td style="padding:8px 0">{{ item.quantity }} × {{ item.product_name }}</td><td align="right">{{ item.line_total|rupees }}</td></tr>{% endfor %}
+    {% if order %}<tr><td style="padding:8px 0;border-top:1px solid #d6e3db">Delivery</td><td align="right" style="border-top:1px solid #d6e3db">{% if order.shipping %}{{ order.shipping|rupees }}{% else %}Free{% endif %}</td></tr>
+    <tr><td style="padding:8px 0"><strong>Total</strong></td><td align="right"><strong>{{ order.total|rupees }}</strong></td></tr>{% endif %}
+  </table>{% endif %}
+  {% if order %}<p><strong>Delivering to</strong><br>{{ order.full_name }}<br>{{ order.address }}<br>{{ order.city }}, {{ order.state }} {{ order.pincode }}</p>{% endif %}
+  <p style="margin:24px 0"><a href="{{ link }}" style="background:#7dba4c;color:#013a26;font-weight:bold;padding:12px 20px;text-decoration:none;border-radius:8px">{{ link_text }}</a></p>
+  {% if store.email %}<p style="font-size:13px;color:#4a6357">Questions? Write to {{ store.email }}.</p>{% endif %}
+</td></tr></table></td></tr></table></body></html>

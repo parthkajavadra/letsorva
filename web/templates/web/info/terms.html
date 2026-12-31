@@ -1,0 +1,16 @@
+{% extends "web/base.html" %}{% load money %}
+{% block body %}<main id="app" class="wrap prose">
+<h1>{{ title }}</h1>
+<p>By using this store you agree to these terms with {{ store.legal_name|default:"Letsorva" }}.</p>
+<h2>Your account</h2>
+<p>Give accurate details and keep your password private. Tell us if you think someone else has used your account.</p>
+<h2>Prices and orders</h2>
+<p>Prices are in Indian rupees and include taxes. Delivery is shown in your cart. Your order is confirmed once we receive payment. Unpaid orders are cancelled automatically.</p>
+<p>If an item turns out to be unavailable or its price was clearly a mistake, we may cancel the order and refund you in full.</p>
+{% if multiple_sellers %}<h2>Sellers</h2>
+<p>Independent sellers list products here after we approve them. Each product page names its seller. Sellers must describe products accurately and may only sell what is legal to sell.</p>{% endif %}
+<h2>Cancellations, returns and delivery</h2>
+<p>See <a href="/returns/">Returns and refunds</a> and <a href="/delivery/">Delivery</a>.</p>
+<h2>Law</h2>
+<p>These terms follow the laws of India. Nothing here limits your rights as a consumer.</p>
+</main>{% endblock %}

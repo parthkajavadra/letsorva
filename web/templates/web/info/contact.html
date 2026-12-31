@@ -1,0 +1,12 @@
+{% extends "web/base.html" %}
+{% block body %}<main id="app" class="wrap prose">
+<h1>{{ title }}</h1>
+{% if store.email or store.phone %}<p>Questions about an order? Include the order number, which starts with HT, so we can help faster.</p>
+<dl>
+  {% if store.email %}<dt>Email</dt><dd><a href="mailto:{{ store.email }}">{{ store.email }}</a></dd>{% endif %}
+  {% if store.phone %}<dt>Phone</dt><dd>{{ store.phone }}</dd>{% endif %}
+  {% if store.address %}<dt>Address</dt><dd>{{ store.legal_name }}<br>{{ store.address }}</dd>{% endif %}
+  {% if store.grievance_officer %}<dt>Grievance officer</dt><dd>{{ store.grievance_officer }}</dd>{% endif %}
+</dl>
+{% else %}<p>Contact details haven’t been added yet.</p>{% endif %}
+</main>{% endblock %}

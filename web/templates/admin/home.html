@@ -1,0 +1,13 @@
+{% extends "admin/index.html" %}
+{% load orders %}
+
+{% block content %}
+{% if perms.orders.view_order %}
+  {% orders_to_ship as count %}
+  <p style="margin:0 0 20px;padding:14px 16px;border-left:5px solid #7dba4c;background:var(--darkened-bg);font-size:1rem">
+    {% if count %}<a href="{% url "admin:orders_order_changelist" %}?status__exact=paid"><strong>New orders to ship: {{ count }}</strong></a>
+    {% else %}No new orders to ship.{% endif %}
+  </p>
+{% endif %}
+{{ block.super }}
+{% endblock %}

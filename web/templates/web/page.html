@@ -1,0 +1,12 @@
+{% extends "web/base.html" %}{% load static %}
+{% block body %}
+<main id="app" class="wrap" data-signed-in="{{ user.is_authenticated|yesno:'1,' }}"
+      {% for key, value in url_values.items %}data-{{ key }}="{{ value }}" {% endfor %}>
+  <p class="muted">Loading…</p>
+  <noscript><p>Letsorva needs JavaScript to show this page. Please turn it on in your browser.</p></noscript>
+</main>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{% static 'web/site.js' %}"></script>
+<script type="module" src="{% static script %}"></script>
+{% endblock %}

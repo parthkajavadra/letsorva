@@ -1,0 +1,62 @@
+{% load static %}<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ title }} · Letsorva{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ description|default:'Shop online at Letsorva for home, kitchen, electronics and more.' }}{% endblock %}">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="{{ site_url }}{{ request.path }}">
+  <meta property="og:site_name" content="Letsorva">
+  <meta property="og:title" content="{{ title|default:'Letsorva' }}">
+  <meta property="og:image" content="{{ site_url }}{% if share_image %}{{ share_image.url }}{% else %}{% static 'web/brand/share.png' %}{% endif %}">
+  <link rel="icon" type="image/png" href="{% static 'web/brand/tab-icon.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'web/brand/apple-touch-icon.png' %}">
+  <link rel="stylesheet" href="{% static 'web/style.css' %}">
+</head>
+<body{% if multiple_sellers %} data-multiple-sellers{% endif %}>
+  <a class="skip" href="#app">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="logo" href="/"><img src="{% static 'web/brand/logo.webp' %}" width="720" height="154" alt="Letsorva home"></a>
+      <form class="site-search" action="/shop/" role="search">
+        <input type="search" name="search" placeholder="Search products" aria-label="Search products" value="{{ request.GET.search }}">
+        <button aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm5 11.5L20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      </form>
+      <nav class="account" aria-label="Account">
+        {% if user.is_authenticated %}
+          {% if multiple_sellers and user.is_seller %}<a href="/seller/">Seller desk</a>{% endif %}
+          {% if user.is_staff %}<a href="/manage/">Manage shop</a>{% endif %}
+          <a href="/orders/">Orders</a>
+          <a href="/account/">Account</a>
+        {% else %}
+          <a href="/login/">Sign in</a>
+        {% endif %}
+        <a class="cart-link" href="/cart/"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.2 8.6V7.2a3.8 3.8 0 0 1 7.6 0v1.4" fill="none" stroke="#7dba4c" stroke-width="2.2" stroke-linecap="round"/><path d="M5 9h14l-.9 11.2H5.9Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Cart <span id="cart-count" class="count" hidden></span></a>
+      </nav>
+    </div>
+    <nav class="categories" aria-label="Categories">
+      <div class="wrap">
+        <a href="/shop/">All products</a>
+        {% for category in nav_categories %}<a href="/shop/?category={{ category.slug }}">{{ category.name }}</a>{% endfor %}
+      </div>
+    </nav>
+  </header>
+  {% block body %}{% endblock %}
+  <div id="toast" role="status" aria-live="polite"></div>
+  <footer>
+    <div class="wrap footer-grid">
+      <div>
+        <img src="{% static 'web/brand/logo-light.webp' %}" width="720" height="154" alt="Letsorva" loading="lazy">
+        {% if store.email %}<p><a href="mailto:{{ store.email }}">{{ store.email }}</a></p>{% endif %}
+        {% if store.phone %}<p>{{ store.phone }}</p>{% endif %}
+      </div>
+      <nav aria-label="Shop"><h2>Shop</h2><a href="/shop/">All products</a>{% for category in nav_categories|slice:":4" %}<a href="/shop/?category={{ category.slug }}">{{ category.name }}</a>{% endfor %}</nav>
+      <nav aria-label="Help"><h2>Help</h2><a href="/orders/">Track an order</a><a href="/help/">Help requests</a><a href="/delivery/">Delivery</a><a href="/returns/">Returns and refunds</a><a href="/contact/">Contact us</a></nav>
+      <nav aria-label="Letsorva"><h2>Letsorva</h2>{% if multiple_sellers %}<a href="/register/?role=seller">Sell on Letsorva</a>{% endif %}<a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of use</a></nav>
+    </div>
+    <div class="wrap legal">© {% now "Y" %} {{ store.legal_name|default:"Letsorva" }}{% if store.gstin %}. GSTIN {{ store.gstin }}{% endif %}</div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
