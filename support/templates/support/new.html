@@ -1,0 +1,6 @@
+{% extends "support/base.html" %}
+{% block page %}<form class="form" method="post">{% csrf_token %}
+  <h1>Get help with order {{ order }}</h1>
+  {% for field in form %}{% include "support/field.html" %}{% endfor %}
+  <button class="button">Send message</button>
+</form>{% endblock %}

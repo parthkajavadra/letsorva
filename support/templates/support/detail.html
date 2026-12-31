@@ -1,0 +1,8 @@
+{% extends "support/base.html" %}
+{% block page %}<h1>{{ help_request.get_reason_display }}</h1>
+<p><span class="badge {{ help_request.status }}">{{ help_request.get_status_display }}</span> Request {{ help_request.pk }}, order <a href="/orders/{{ help_request.order }}/">{{ help_request.order }}</a></p>
+{% include "support/thread.html" %}
+<form class="form" method="post">{% csrf_token %}
+  {% for field in form %}{% include "support/field.html" %}{% endfor %}
+  <button class="button">Send message</button>
+</form>{% endblock %}

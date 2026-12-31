@@ -1,0 +1,3 @@
+<ul class="thread">{% for message in help_request.messages.all %}
+  <li class="{{ message.from_shop|yesno:'shop,customer' }}"><strong>{% if message.from_shop %}Letsorva{% else %}{{ message.author.name }}{% endif %}</strong> <span class="muted">{{ message.created_at|date:"j M Y, g:i a" }}</span>{{ message.text|linebreaks }}</li>
+{% endfor %}</ul>

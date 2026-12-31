@@ -1,0 +1,6 @@
+{% extends "support/base.html" %}
+{% block page %}<h1>Help requests</h1>
+{% if help_requests %}<ul class="lines">{% for item in help_requests %}
+  <li><span class="grow"><a href="{% url 'help-request' item.pk %}">{{ item.get_reason_display }}</a><br><span class="muted">Order {{ item.order }}, {{ item.created_at|date:"j M Y" }}</span></span><span class="badge {{ item.status }}">{{ item.get_status_display }}</span></li>
+{% endfor %}</ul>{% else %}<p>You haven’t asked for help yet.</p>{% endif %}
+<p>Need help with something you bought? Open it in <a href="/orders/">Your orders</a> and choose “Get help with this order”.</p>{% endblock %}
