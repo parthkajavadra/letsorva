@@ -15,6 +15,7 @@ from billing import reports as tax
 from billing.models import Document
 from billing.services import make_invoice
 from orders.models import Order
+from web.models import current_store
 
 from .access import staff_only
 from .reports import PERIODS, read_period
@@ -78,7 +79,7 @@ def gst_report(request):
     first, last, period = _period(request)
     return render(request, "panel/gst.html", {
         "title": "GST report", "first": first, "last": last, "period": period, "periods": PERIODS.items(),
-        "report": tax.tax_report(first, last), "registered": bool(settings.STORE["gstin"]),
+        "report": tax.tax_report(first, last), "registered": bool(current_store()["gstin"]),
     })
 
 

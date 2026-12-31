@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal
 
 from django import forms
@@ -6,8 +7,10 @@ from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
 from django.utils.text import slugify
 
+from billing.gst import valid_gstin
 from catalog.images import prepare_photo
 from catalog.models import Category, Product
+from web.models import FIELDS, StoreDetails
 from web.templatetags.money import percent
 
 
@@ -90,3 +93,30 @@ class ParcelForm(forms.Form):
 class ShipForm(forms.Form):
     courier = forms.CharField(max_length=60)
     tracking_number = forms.CharField(max_length=80, required=False, label="Tracking number (AWB)")
+
+
+class StoreForm(forms.ModelForm):
+    class Meta:
+        model = StoreDetails
+        fields = FIELDS
+        labels = {"legal_name": "Business name", "address": "Return address, with PIN code", "phone": "Phone", "email": "Email for customers (optional)",
+                  "gstin": "GST number (leave empty if you aren’t registered)", "grievance_officer": "Grievance officer, who answers complaints (optional)"}
+        widgets = {"address": forms.Textarea(attrs={"rows": 4}), "phone": forms.TextInput(attrs={"type": "tel"})}
+
+    def clean_address(self):
+        address = self.cleaned_data["address"]
+        if not re.search(r"(?<!\d)[1-9]\d{2} ?\d{3}(?!\d)", address):
+            raise forms.ValidationError("Add the 6-digit PIN code, so parcels can come back.")
+        return address
+
+    def clean_phone(self):
+        phone = self.cleaned_data["phone"]
+        if not re.fullmatch(r"\+?[\d -]+", phone) or not 10 <= len(re.sub(r"\D", "", phone)) <= 12:
+            raise forms.ValidationError("Enter a phone number with 10 digits.")
+        return phone
+
+    def clean_gstin(self):
+        gstin = self.cleaned_data["gstin"].upper()
+        if gstin and not valid_gstin(gstin):
+            raise forms.ValidationError("This isn’t a valid GST number. Check each letter and digit.")
+        return gstin

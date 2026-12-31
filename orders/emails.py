@@ -10,12 +10,13 @@ from django.db import transaction
 from django.template.loader import render_to_string
 
 from accounts.models import User
+from web.models import current_store
 
 logger = logging.getLogger(__name__)
 
 
 def send_email(to, subject, **context):
-    context = {"store": settings.STORE, "site_url": settings.SITE_URL, "subject": subject, **context}
+    context = {"store": current_store(), "site_url": settings.SITE_URL, "subject": subject, **context}
 
     def send():
         try:

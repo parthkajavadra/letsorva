@@ -5,5 +5,5 @@ p { margin: 0; } .sheet { break-after: page; background: #fff; overflow-wrap: an
 .small { font-size: 9pt; } .screen { padding: 14px; background: #013a26; color: #fff; font-size: 11pt; } .screen button { font: inherit; padding: 6px 18px; }
 @media screen { body { background: #ccd8d1; } .sheet { margin: 16px auto; } } @media print { .screen { display: none; } }
 {% block style %}{% endblock %}</style></head><body>
-<div class="screen"><button onclick="print()">Print</button> {% block hint %}{% endblock %}{% if not store.address %}<p><strong>Your return address is missing.</strong> Set STORE_LEGAL_NAME, STORE_ADDRESS and STORE_PHONE in .env, then restart.</p>{% endif %}</div>
+<div class="screen"><button onclick="print()">Print</button> {% block hint %}{% endblock %}{% if not store.address %}<p><strong>Your return address is missing.</strong> <a href="{% url 'panel-store' %}" style="color:inherit">Add it in Store details</a>, then come back to print.</p>{% endif %}</div>
 {% block sheets %}{% endblock %}</body></html>

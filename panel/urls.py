@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import couriers, invoices, views
+from . import couriers, invoices, store, views
 
 urlpatterns = [
     path("", views.dashboard, name="panel"),
@@ -23,6 +23,7 @@ urlpatterns = [
     path("categories/<int:pk>/", views.categories, name="panel-category"),
     path("complaints/", views.complaints, name="panel-complaints"),
     path("complaints/<int:pk>/", views.complaint, name="panel-complaint"),
+    path("store/", store.store_details, name="panel-store"),
     path("reports/", views.sales_report, name="panel-reports"),
     path("reports/gst/", invoices.gst_report, name="panel-gst"),
     path("reports/gst/download/", invoices.gst_download, name="panel-gst-download"),

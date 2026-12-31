@@ -117,7 +117,7 @@ This starts PostgreSQL, the app, its scheduled jobs and Caddy, which sets up HTT
 - **Emails** are printed in the terminal until you set `EMAIL_HOST`. To read them in a browser, run `mailpit`, set `EMAIL_HOST=localhost`, `EMAIL_PORT=1025` and `EMAIL_USE_TLS=0` in `.env`, restart, and open http://localhost:8025.
 - **Delivery** is ₹79, free from ₹999. **Returns** are accepted for 7 days. Change all three in `.env`.
 - **Other sellers** are switched off. Set `MULTIPLE_SELLERS=1` in `.env` to let people register as sellers; you approve each one in the admin.
-- **Shipping labels** made by Letsorva show the address, not a courier barcode. Orders booked through Shiprocket use its official label instead. Set the `STORE_` details in `.env`, because they are the return address.
+- **Shipping labels** made by Letsorva show the address, not a courier barcode. Orders booked through Shiprocket use its official label instead. Fill in **Store details** in the panel, because it is the return address.
 - **`requirements.lock`** has the exact versions the live server uses. After changing `requirements.txt`, install and run `.venv/bin/pip freeze > requirements.lock`.
 - **The demo pictures** are drawings. Sellers upload real photos from the seller desk; they are resized and stripped of location data.
 - **GST invoices** cover ordinary sales to customers in India. Not covered: invoices to businesses with their own GST number (B2B), e-way bills and e-invoicing.

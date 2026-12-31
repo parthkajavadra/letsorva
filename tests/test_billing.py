@@ -141,7 +141,7 @@ class InvoiceTests(BillingTestCase):
         self.assertContains(make(), "Set the GST rate of Blue lamp")
         self.assertEqual(Counter.objects.count(), 0)  # no number was used up
         Product.objects.filter(pk=self.lamp.pk).update(gst_rate=18)
-        for changes, words in [({"address": ""}, "STORE_ADDRESS"), ({"gstin": "24X"}, "valid GST number")]:
+        for changes, words in [({"address": ""}, "Add them in Store details"), ({"gstin": "24X"}, "GST number isn")]:
             with store(**changes):
                 self.assertContains(make(), words)
         self.assertContains(make(), "Invoice made")
