@@ -32,9 +32,15 @@ class CheckoutSerializer(serializers.ModelSerializer):
 class OrderItemSerializer(serializers.ModelSerializer):
     line_total = serializers.DecimalField(max_digits=14, decimal_places=2, read_only=True)
 
+    product_slug = serializers.SerializerMethodField()
+
     class Meta:
         model = OrderItem
-        fields = ["product_name", "unit_price", "quantity", "line_total"]
+        fields = ["product_name", "product_slug", "unit_price", "quantity", "line_total"]
+
+    def get_product_slug(self, item) -> str | None:
+        """For a link to the product. Null once it is deleted or hidden."""
+        return item.product.slug if item.product and item.product.is_active else None
 
 
 class OrderSerializer(serializers.ModelSerializer):
