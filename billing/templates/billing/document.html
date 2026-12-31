@@ -1,0 +1,22 @@
+{% extends "panel/print_base.html" %}{% load static money %}
+{% block size %}@page { size: A4; margin: 12mm; }{% endblock %}
+{% block style %}body { font-size: 10pt; } @media screen { .sheet { width: 210mm; max-width: 100%; padding: 12mm; } }
+.sheet img { width: 45mm; height: auto; } .top { display: flex; justify-content: space-between; align-items: start; gap: 8mm; } .top div:last-child { text-align: right; } h1 { font-size: 17pt; line-height: 1.2; margin: 0; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 10mm; margin: 7mm 0; } .cols h2 { font-size: 9pt; font-weight: 400; margin: 0; } .address { white-space: pre-line; }
+.wide { overflow-x: auto; } table { width: 100%; border-collapse: collapse; } th, td { text-align: left; vertical-align: top; padding: 2mm 1.5mm; border-bottom: 1px solid #999; } th { font-size: 9pt; } td:first-child, th:first-child { padding-left: 0; } .num { text-align: right; white-space: nowrap; } tr { break-inside: avoid; } tfoot td { font-weight: 700; border-bottom: 2px solid #000; }
+.end { display: flex; justify-content: space-between; align-items: end; gap: 10mm; margin-top: 8mm; break-inside: avoid; } .sign { text-align: right; } .sign p:last-child { margin-top: 16mm; }{% endblock %}
+{% block hint %}To keep a copy, choose “Save as PDF” in the print window.{% endblock %}
+{% block sheets %}{% for doc in documents %}{% for copy in copies %}<section class="sheet">
+  <div class="top"><img src="{% static 'web/brand/logo.webp' %}" width="720" height="154" alt="{{ store.name }}"><div><h1>{{ doc.title }}</h1><p class="small">{{ copy }}</p></div></div>
+  <div class="cols">
+    <div><h2>Sold by</h2><p><strong>{{ doc.seller_name }}</strong></p><p class="address">{{ doc.seller_address }}</p>{% if doc.seller_gstin %}<p>GSTIN: <strong>{{ doc.seller_gstin }}</strong></p><p>State: {{ doc.seller_state }} ({{ doc.seller_gstin|slice:":2" }})</p>{% endif %}</div>
+    <div><p>{{ doc.get_kind_display }} number: <strong>{{ doc.number }}</strong></p><p>Date: {{ doc.issued_at|date:"j M Y" }}</p>{% if doc.invoice %}<p>For invoice: <strong>{{ doc.invoice.number }}</strong> of {{ doc.invoice.issued_at|date:"j M Y" }}</p>{% endif %}<p>Order: {{ doc.order.number }} of {{ doc.order.created_at|date:"j M Y" }}</p></div>
+    <div><h2>Billed and delivered to</h2><p><strong>{{ doc.buyer_name }}</strong></p><p class="address">{{ doc.buyer_address }}</p><p>State: {{ doc.state }}{% if doc.state_code %} ({{ doc.state_code }}){% endif %}</p></div>
+    {% if doc.seller_gstin %}<div><p>Place of supply: {{ doc.state }} ({{ doc.state_code }})</p><p>Tax payable on reverse charge: No</p></div>{% endif %}
+  </div>
+  <div class="wide"><table><thead><tr><th>Item</th>{% if doc.seller_gstin %}<th>HSN</th>{% endif %}<th class="num">Quantity</th>{% if doc.seller_gstin %}<th class="num">Taxable value</th>{% if doc.interstate %}<th class="num">IGST</th>{% else %}<th class="num">CGST</th><th class="num">{{ doc.state_tax_name }}</th>{% endif %}{% endif %}<th class="num">Total</th></tr></thead>
+  <tbody>{% for line in doc.lines.all %}<tr><td>{{ line.description }}</td>{% if doc.seller_gstin %}<td>{{ line.hsn }}</td>{% endif %}<td class="num">{% if line.quantity %}{{ line.quantity }}{% if doc.seller_gstin %} NOS{% endif %}{% endif %}</td>
+    {% if doc.seller_gstin %}<td class="num">{{ line.taxable|rupees }}</td>{% if doc.interstate %}<td class="num">{{ line.igst|rupees }}<br><span class="small">{{ line.rate|percent }}</span></td>{% else %}<td class="num">{{ line.cgst|rupees }}<br><span class="small">{{ line.half_rate|percent }}</span></td><td class="num">{{ line.sgst|rupees }}<br><span class="small">{{ line.half_rate|percent }}</span></td>{% endif %}{% endif %}<td class="num">{{ line.total|rupees }}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><td>Total</td>{% if doc.seller_gstin %}<td></td>{% endif %}<td></td>{% if doc.seller_gstin %}<td class="num">{{ doc.taxable|rupees }}</td>{% if doc.interstate %}<td class="num">{{ doc.igst|rupees }}</td>{% else %}<td class="num">{{ doc.cgst|rupees }}</td><td class="num">{{ doc.sgst|rupees }}</td>{% endif %}{% endif %}<td class="num">{{ doc.total|rupees }}</td></tr></tfoot></table></div>
+  <div class="end"><p class="small">{% if doc.is_credit_note %}The amount of this credit note is refunded to the original payment method.{% else %}Paid online.{% if doc.seller_gstin %} All prices include GST.{% endif %}{% endif %}</p><div class="sign"><p>For {{ doc.seller_name }}</p><p>Authorised signatory</p></div></div>
+</section>{% endfor %}{% endfor %}{% endblock %}
