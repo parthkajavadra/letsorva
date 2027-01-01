@@ -14,6 +14,7 @@ urlpatterns = [
     # The REST API (JSON)
     path("api/auth/", include("accounts.urls")),
     path("api/", include("catalog.urls")),
+    path("api/", include("reviews.urls")),
     path("api/cart/", include("cart.urls")),
     path("api/orders/", include("orders.urls")),
     path("api/payments/", include("payments.urls")),

@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "orders",
     "billing",
     "payments",
+    "reviews",
     "shipping",
     "support",
     "panel",

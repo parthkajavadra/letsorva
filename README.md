@@ -45,6 +45,9 @@ All use the password `letsorva-demo-123`. They are for local use only: `seed_dem
 | `POST /api/products/` | Create a product | Admins (or approved sellers) |
 | `GET /api/products/<slug>/` | One product | Anyone |
 | `PATCH`, `PUT`, `DELETE /api/products/<slug>/` | Change or delete | Its seller, admins |
+| `GET /api/products/<slug>/reviews/` | Reviews and average | Anyone |
+| `POST /api/products/<slug>/reviews/` | Write or replace my review | Customers whose order was delivered |
+| `DELETE /api/reviews/<id>/` | Delete a review | Its author, admins |
 | `/api/categories/` | Categories | Anyone reads, admins write |
 | `GET /api/cart/` | My cart | Signed in |
 | `POST /api/cart/items/` | Add to cart | Signed in |
@@ -93,6 +96,7 @@ documentation and is tested against simulated replies only.
 | `cart` | The shopping cart |
 | `orders` | Checkout, stock, order status, emails |
 | `payments` | Razorpay, refunds, webhook |
+| `reviews` | Stars and comments from customers who received the product |
 | `shipping` | Courier booking and tracking |
 | `billing` | GST invoices, credit notes, tax report |
 | `support` | Customers' help requests |
@@ -121,4 +125,4 @@ This starts PostgreSQL, the app, its scheduled jobs and Caddy, which sets up HTT
 - **`requirements.lock`** has the exact versions the live server uses. After changing `requirements.txt`, install and run `.venv/bin/pip freeze > requirements.lock`.
 - **The demo pictures** are drawings. Sellers upload real photos from the seller desk; they are resized and stripped of location data.
 - **GST invoices** cover ordinary sales to customers in India. Not covered: invoices to businesses with their own GST number (B2B), e-way bills and e-invoicing.
-- **Not built:** cash on delivery, partial refunds, product reviews, guest checkout.
+- **Not built:** cash on delivery, partial refunds, guest checkout.

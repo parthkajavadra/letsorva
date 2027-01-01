@@ -21,7 +21,7 @@ class OrderListView(generics.ListAPIView):
     serializer_class = OrderSerializer
 
     def get_queryset(self):
-        return Order.objects.filter(user_id=self.request.user.pk).select_related("payment").prefetch_related("items", "documents")
+        return Order.objects.filter(user_id=self.request.user.pk).select_related("payment").prefetch_related("items__product", "documents")
 
     @extend_schema(
         request=CheckoutSerializer,
@@ -50,7 +50,7 @@ class OrderDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         # Another customer's order is a 404, which doesn't even confirm that it exists.
-        return Order.objects.filter(user_id=self.request.user.pk).select_related("payment").prefetch_related("items", "documents")
+        return Order.objects.filter(user_id=self.request.user.pk).select_related("payment").prefetch_related("items__product", "documents")
 
 
 class CancelOrderView(APIView):
